@@ -1,89 +1,302 @@
-# MorningDesk
+# ☀️ MorningDesk
 
-A morning task list for agencies. It reads each client's task tracker, emails and meeting notes, then writes clear tasks for virtual assistants. The owner approves every task before an assistant sees it.
+### Your agency's morning operations, organized.
 
-"MorningDesk" is a working name. This is an early version.
+MorningDesk is an open-source AI-powered task management assistant built for agencies.
 
-## Start
+It brings together client task trackers, emails, and meeting notes to identify what needs attention and turn that information into clear, actionable tasks for virtual assistants.
 
-It needs Node.js 24 or newer.
+**The owner stays in control. Every suggested task must be reviewed and approved before an assistant sees it.**
 
+> MorningDesk is an early-stage project. The name is currently a working name, and the application is under active development.
+
+---
+
+## ✨ What is MorningDesk?
+
+Agency owners often manage multiple clients, projects, conversations, deadlines, and virtual assistants.
+
+Important updates get buried in emails, tasks become overdue, and following up on every client can consume valuable time.
+
+MorningDesk aims to simplify this process by preparing a daily overview of what needs attention.
+
+### Key Features
+
+- **Smart Task Monitoring** – Identifies late, stuck, unanswered, and unproven work.
+- **AI-Powered Task Suggestions** – Uses Claude to analyze client emails and meeting notes and suggest actionable tasks.
+- **Gmail Integration** – Imports relevant client communication using read-only Gmail access.
+- **Human Approval Workflow** – Owners review, edit, approve, or reject suggested tasks before assistants see them.
+- **Automated Morning Runs** – Prepares daily task lists according to each customer's time zone.
+- **Rule-Based Processing** – Continues identifying important work even when AI services are unavailable.
+- **Source-Based Verification** – Requires exact source quotes for AI-generated tasks and checks.
+- **Task Management Shortcuts** – Navigate and manage tasks using keyboard shortcuts.
+
+---
+
+## 🚀 Getting Started
+
+### Requirements
+
+- Node.js 24 or newer
+- npm
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/alizahid-007/morningdesk.git
 ```
+
+Navigate to the project:
+
+```bash
+cd morningdesk
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start MorningDesk:
+
+```bash
 npm start
 ```
 
-Open http://localhost:4880, create a workspace and choose "Use sample clients". On Windows you can double-click `start.cmd`.
+Open your browser:
 
-## Shortcuts
+http://localhost:4880
 
-On the Today page: `J` and `K` move through the list, `A` approves or accepts, `E` edits, `R` rejects or sends back, `S` starts and `F` finishes. `Ctrl K` searches tasks, clients and actions. Approving, rejecting and accepting can be undone.
+Create a workspace and select **Use sample clients** to explore the application.
 
-## Turn on Claude (optional)
+**Windows users:** You can also double-click `start.cmd`.
 
-Without a key, fixed rules find late, stuck, unanswered and unproven work. With one, Claude also reads emails and meetings and compares finished work with the request.
+---
 
-1. Create an API key in the Claude Console and set `ANTHROPIC_API_KEY` on the server, or in a `.env` file (copy `.env.example`). Git ignores `.env`; never commit it.
-2. Restart, then tick "Use Claude" in Settings. It is off for each customer until their owner turns it on.
+## 🤖 AI Integration – Claude
 
-It uses `claude-opus-5-6`, which requires Anthropic to keep requests for 30 days. If its safety system declines a request, another Claude model may answer. Costs shown in the app are estimates.
+MorningDesk supports optional Claude integration.
 
-## Connect Gmail (optional)
+Without an API key, MorningDesk uses fixed rules to identify late, stuck, unanswered, and unproven work.
 
-The server owner sets it up once with [GMAIL-SETUP.md](GMAIL-SETUP.md). Each customer then connects their own Gmail in Settings.
+With Claude enabled, it can additionally analyze emails and meetings and compare completed work against the original request.
 
-- It asks for read-only access. It cannot send, change or delete email.
-- Only email to or from the addresses entered for each client is imported: the last 30 days, then new email before every run. Attachments are not read, only named.
-- Automatic replies, drafts, spam and trash are left out. An email deleted in MorningDesk is not imported again.
-- Google access is stored encrypted. The key is `TOKEN_KEY`, or `data/token.key` when that is not set. Keep a copy of it apart from the database backup.
+### Configuration
 
-## How it works
+1. Create an API key through the Anthropic Claude Console.
+2. Set `ANTHROPIC_API_KEY` on the server or in your `.env` file.
+3. Copy `.env.example` to `.env` if necessary.
+4. Restart the application.
+5. Open Settings and enable **Use Claude**.
 
-| Step | File |
+Claude is disabled for each customer by default. Each customer must enable it through their settings.
+
+### Model and Privacy
+
+MorningDesk currently uses `claude-opus-5-6`.
+
+This model requires Anthropic to retain requests for 30 days.
+
+If its safety system declines a request, another Claude model may answer.
+
+AI costs displayed inside the application are estimates.
+
+---
+
+## 📧 Gmail Integration
+
+MorningDesk supports optional Gmail integration.
+
+The server owner configures the integration once using:
+
+[GMAIL-SETUP.md](GMAIL-SETUP.md)
+
+Each customer can then connect their own Gmail account through Settings.
+
+### Gmail Permissions and Data Handling
+
+- Read-only Gmail access.
+- MorningDesk cannot send, modify, or delete emails.
+- Only emails involving addresses configured for each client are imported.
+- Initial import covers the last 30 days.
+- New emails are imported before each run.
+- Attachments are not read; only their names are recorded.
+- Automatic replies, drafts, spam, and trash are excluded.
+- Emails deleted in MorningDesk are not imported again.
+- Google access tokens are stored encrypted.
+
+**Important:** Keep a secure backup of your `TOKEN_KEY` separately from your database backup.
+
+The key is read from `TOKEN_KEY`, or generated and stored in `data/token.key` when not configured.
+
+---
+
+## ⚙️ How It Works
+
+| Process | Implementation |
 |---|---|
-| Reads the tracker (Google Sheet link or CSV) | `importers.js` |
-| Imports client email from Gmail | `gmail.js` |
-| Finds late, stuck and unanswered work with fixed rules | `engine.js`, `findFacts` |
-| Asks Claude for tasks and checks | `ai.js` |
-| Drops anything without an exact quote from a source, and fills gaps with the rules | `engine.js`, `planClient` |
-| Runs each morning in the customer's time zone, retries, and catches up after downtime | `engine.js`, `schedule` |
+| Import task trackers from Google Sheets or CSV | `importers.js` |
+| Import client emails | `gmail.js` |
+| Identify late, stuck, and unanswered work | `engine.js`, `findFacts` |
+| Generate AI task suggestions and checks | `ai.js` |
+| Verify source evidence and apply rule-based fallbacks | `engine.js`, `planClient` |
+| Schedule morning runs, retries, and downtime recovery | `engine.js`, `schedule` |
 
-- Claude has no tools. It can only suggest tasks, so text hidden in an email cannot make it send or change anything.
-- If Claude or Google fails, the run still finishes with the rules or the last copy, and says so.
-- `/health` returns 503 when a morning run is 45 minutes late. Point an uptime monitor at it to be told when something breaks.
+### Reliability and Safety
 
-## Tracker columns
+- Claude does not have tools or direct access to application actions. It can only suggest tasks.
+- Instructions hidden inside emails cannot make Claude send or modify anything.
+- If Claude or Google fails, processing continues using rules or the last available copy, with the failure reported.
+- The `/health` endpoint returns HTTP 503 when a morning run is 45 minutes late.
 
-Client, Task and Status are required. ID, Assignee, Due, Updated, Requested and Delivered are used when present. An ID column lets you rename a task without it looking new.
+---
 
-## Test
+## 📋 Client Task Tracker Format
 
-```
+MorningDesk supports Google Sheet links and CSV files.
+
+| Column | Requirement |
+|---|---|
+| Client | Required |
+| Task | Required |
+| Status | Required |
+| ID | Optional |
+| Assignee | Optional |
+| Due | Optional |
+| Updated | Optional |
+| Requested | Optional |
+| Delivered | Optional |
+
+An ID column helps MorningDesk recognize an existing task even when its name changes.
+
+---
+
+## ⌨️ Keyboard Shortcuts
+
+Available on the Today page:
+
+| Shortcut | Action |
+|---|---|
+| `J` | Move down |
+| `K` | Move up |
+| `A` | Approve or accept |
+| `E` | Edit |
+| `R` | Reject or send back |
+| `S` | Start task |
+| `F` | Finish task |
+| `Ctrl + K` | Search tasks, clients, and actions |
+
+Approving, rejecting, and accepting actions can be undone.
+
+---
+
+## 🧪 Testing
+
+Run the test suite:
+
+```bash
 npm test
 ```
 
-## Limits
+---
 
-- Google Drive is not connected, so meeting notes are pasted in.
-- Gmail has been tested only against a stand-in for Google, not a real mailbox.
-- One Gmail account for each agency.
-- A Google Sheet must be viewable by anyone with its link.
-- No payments, password reset, email verification or email alerts yet.
-- One server process only. All data is in one SQLite file.
-- Claude's answers have been tested only against a stand-in server, so their quality is not yet measured.
+## ⚠️ Current Limitations
 
-## Before putting it online
+MorningDesk is still under active development.
 
-Serve it over https and set `SECURE_COOKIES=1` and `APP_URL`. Behind a proxy that sets `X-Forwarded-For`, set `TRUST_PROXY=1`. Back up the database.
+The following limitations are known:
 
-| Setting | Default |
+- Google Drive integration is not available. Meeting notes must be pasted manually.
+- Gmail has only been tested against a stand-in Google service, not a real mailbox.
+- One Gmail account is supported per agency.
+- Google Sheets must be accessible to anyone with the link.
+- Payments are not implemented.
+- Password reset is not implemented.
+- Email verification is not implemented.
+- Email notifications are not implemented.
+- Only one server process is supported.
+- All application data is stored in one SQLite file.
+- Claude responses have only been tested against a stand-in server. Their quality has not yet been measured.
+
+---
+
+## 🔐 Production Configuration
+
+Before deploying MorningDesk:
+
+- Serve the application over HTTPS.
+- Set `SECURE_COOKIES=1`.
+- Configure `APP_URL`.
+- If running behind a proxy that sets `X-Forwarded-For`, configure `TRUST_PROXY=1`.
+- Back up the SQLite database.
+- Keep your encryption key secure and maintain a separate backup.
+
+### Environment Variables
+
+| Variable | Default / Description |
 |---|---|
-| `PORT`, `HOST` | 4880, 127.0.0.1 |
+| `PORT` | `4880` |
+| `HOST` | `127.0.0.1` |
 | `DATABASE` | `data/morningdesk.db` |
 | `APP_URL` | `http://localhost:4880` |
-| `TOKEN_KEY` | 32 random bytes in base64, or made for you in `data/token.key` |
-| `AI_MONTHLY_LIMIT_USD` | 10 for each customer. A run in progress can go slightly over |
+| `TOKEN_KEY` | 32 random bytes in base64, or generated in `data/token.key` |
+| `AI_MONTHLY_LIMIT_USD` | `10` per customer. A run in progress can go slightly over. |
 
-## Typeface
+Never commit your `.env` file, API keys, encryption keys, or customer data.
 
-Hanken Grotesk, under the SIL Open Font License (`public/FONT-LICENSE.txt`).
+---
+
+## 🤝 Contributing
+
+MorningDesk is open source, and contributions are welcome!
+
+Whether you're a developer, designer, agency owner, or SaaS enthusiast, your feedback and contributions can help improve the project.
+
+You can contribute by:
+
+- Reporting bugs.
+- Suggesting new features.
+- Improving existing functionality.
+- Improving documentation.
+- Submitting pull requests.
+
+Please read our [Contributing Guidelines](CONTRIBUTING.md) before submitting changes.
+
+- [Report a Bug](https://github.com/alizahid-007/morningdesk/issues/new)
+- [Explore Existing Issues](https://github.com/alizahid-007/morningdesk/issues)
+
+---
+
+## 🗺️ Project Status
+
+MorningDesk is an early-stage open-source project.
+
+The current focus is improving reliability, expanding integrations, refining AI-generated task suggestions, and making the application more useful for agencies.
+
+Community feedback and contributions are welcome.
+
+---
+
+## 📄 License
+
+MorningDesk is licensed under the [MIT License](LICENSE).
+
+You are free to use, modify, and distribute the software under the terms of that license.
+
+---
+
+## 🔤 Typeface
+
+MorningDesk uses Hanken Grotesk under the SIL Open Font License.
+
+See [public/FONT-LICENSE.txt](public/FONT-LICENSE.txt) for details.
+
+---
+
+**Built with the idea that every agency deserves a better start to its morning. ☀️**
+
+If you find MorningDesk interesting, consider giving the repository a ⭐ on GitHub!
