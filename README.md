@@ -238,7 +238,7 @@ The following limitations are known:
 - Gmail has only been tested against a stand-in Google service, not a real mailbox.
 - One Gmail account is supported per agency.
 - Google Sheets must be accessible to anyone with the link.
-- Anyone who can reach the server can create a workspace. Sign-up cannot be turned off yet.
+- Sign-up is open by default. Set `ALLOW_SIGNUP=0` before others can reach the server.
 - Payments are not implemented.
 - Password reset is not implemented.
 - Email verification is not implemented.
@@ -253,7 +253,7 @@ The following limitations are known:
 
 Before deploying MorningDesk:
 
-- Limit who can reach the server. Anyone who can open it can create a workspace, and each workspace can use your Claude key up to its monthly limit.
+- Create your own workspace first, then set `ALLOW_SIGNUP=0` so strangers cannot create one. Otherwise each new workspace can use your Claude key up to its monthly limit. Assistants can still join by invitation.
 - Serve the application over HTTPS.
 - Set `SECURE_COOKIES=1`.
 - Configure `APP_URL`.
@@ -271,6 +271,7 @@ Before deploying MorningDesk:
 | `APP_URL` | `http://localhost:4880` |
 | `ANTHROPIC_API_KEY` | Empty. Claude stays off without it. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Empty. Gmail stays off without them. |
+| `ALLOW_SIGNUP` | On. Set to `0` so that nobody can create a workspace after the first one. |
 | `SECURE_COOKIES` | Off. Set to `1` when serving over HTTPS. |
 | `TRUST_PROXY` | Off. Set to `1` only behind your own proxy. |
 | `TOKEN_KEY` | 32 random bytes in base64, or generated in `data/token.key` |

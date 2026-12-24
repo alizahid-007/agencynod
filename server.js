@@ -27,6 +27,10 @@ export function createApp(db, opts = {}) {
   const secure = opts.secure ?? process.env.SECURE_COOKIES === '1';
   const proxy = process.env.TRUST_PROXY === '1';
   const loginLimit = limiter(opts.loginMax ?? 10, 15 * 60e3), joinLimit = limiter(opts.joinMax ?? 10, 3600e3);
+  // With sign-up off, only the very first workspace can be created. Invited assistants can still join.
+  const allowSignup = opts.signup ?? !/^(0|false|no|off)$/i.test((process.env.ALLOW_SIGNUP ?? '').trim());
+  const signupOpen = () => allowSignup || !db.get('select 1 from users');
+  const needSignup = () => { if (!signupOpen()) throw bad('Sign-up is closed on this server. Ask its owner.', 403); };
   const google = opts.google ?? null, syncing = new Set();
   const routes = [];
   const on = (role, method, path, fn) => routes.push({ role, method, re: new RegExp('^' + path.replace(/:id/g, '(\\d+)') + '$'), fn });
@@ -51,11 +55,13 @@ export function createApp(db, opts = {}) {
     } };
   };
 
+  on('public', 'GET', '/api/signup', () => ({ open: signupOpen() }));
   on('public', 'POST', '/api/signup', async ({ b, res, ip }) => {
+    needSignup();
     if (!joinLimit(ip)) throw bad('Too many attempts. Try again in an hour.', 429);
     const name = text(b.workspace, 'Agency name', 80), tz = validTz(b.tz) && b.tz ? b.tz : 'UTC';
     const user = await addUser(null, b, 'owner');
-    return signIn(res, db.tx(() => user.insert(Number(db.run('insert into workspaces(name,tz,created_at) values(?,?,?)', name, tz, new Date().toISOString()).lastInsertRowid))));
+    return signIn(res, db.tx(() => { needSignup(); return user.insert(Number(db.run('insert into workspaces(name,tz,created_at) values(?,?,?)', name, tz, new Date().toISOString()).lastInsertRowid)); }));
   });
   on('public', 'POST', '/api/join', async ({ b, res, ip }) => {
     if (!joinLimit(ip)) throw bad('Too many attempts. Try again in an hour.', 429);

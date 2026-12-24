@@ -44,10 +44,12 @@ function gate(kind = 'signup') {
     ${kind === 'signup' ? f('workspace', 'Agency name', 'maxlength="80" autocomplete="organization"') : ''}${login ? '' : f('name', 'Your name', 'maxlength="80" autocomplete="name"')}
     ${f('email', 'Email', 'type="email" autocomplete="email"')}${f('password', 'Password', `type="password" ${login ? 'autocomplete="current-password"' : 'minlength="10" autocomplete="new-password"'}`)}
     ${login ? '' : '<p class="hint">At least 10 characters.</p>'}<button class="btn sun">${{ signup: 'Create workspace', login: 'Sign in', join: 'Join team' }[kind]}</button>
-    <button type="button" class="btn quiet" data-do="gate" data-arg="${login ? 'signup' : 'login'}">${login ? 'Create a workspace' : 'I already have an account'}</button></form></section>
+    <button type="button" class="btn quiet" data-do="gate" data-arg="${login ? 'signup' : 'login'}" ${login ? 'hidden' : ''}>${login ? 'Create a workspace' : 'I already have an account'}</button></form></section>
     <section class="scene" aria-hidden="true"><h2>Every client, sorted before your first coffee.</h2>
       <div class="bits"><div class="bit">${icon('sheet')}Storm damage page: due Monday, in progress</div><div class="bit">${icon('mail')}Dana: is the storm page live yet?</div><div class="bit">${icon('meeting')}Call notes: add free roof inspections</div></div>
       <div class="made"><span class="sig">3 days late</span><h3>Publish the storm page with the inspection offer</h3><p>Three steps for Sam, with the client's own words attached.</p><p class="ok">Done when the page is live and Dana has the link.</p></div></section></main>`;
+  // Offered only when this server accepts new workspaces.
+  if (login) api('signup').then(r => { const b = $('[data-do=gate][data-arg=signup]'); if (b) b.hidden = !r.open; }, () => {});
 }
 
 // ---------- Shell and routes ----------

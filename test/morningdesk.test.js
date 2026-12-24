@@ -131,6 +131,28 @@ test('Claude request and answer through the real library', async () => {
   srv.close();
 });
 
+test('sign-up can be turned off', async () => {
+  const db = openDb(':memory:'), srv = createApp(db, { signup: false, joinMax: 50 });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/api/`;
+  const post = (path, body, cookie = '') => fetch(base + path, { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const isOpen = async () => (await (await fetch(base + 'signup')).json()).open;
+  const user = n => ({ email: `${n}@x.test`, name: n, password: 'long password 1', workspace: n + ' Co' });
+  assert.equal(await isOpen(), true, 'a new server lets its owner in');
+  // Two people race for the first workspace: only one may get it.
+  const race = await Promise.all([post('signup', user('ann')), post('signup', user('bob'))]);
+  assert.deepEqual(race.map(r => r.status).sort(), [200, 403]); assert.equal(db.get('select count(*) n from workspaces').n, 1);
+  assert.equal(await isOpen(), false); assert.equal((await post('signup', user('cat'))).status, 403);
+  const cookie = race.find(r => r.status === 200).headers.get('set-cookie').split(';')[0];
+  const { token } = await (await post('invites', {}, cookie)).json();
+  assert.equal((await post('join', { ...user('mia'), token })).status, 200, 'invited people can still join');
+  srv.close(); srv.closeAllConnections();
+  for (const [value, want] of [['0', false], ['off', false], [' False ', false], ['1', true], ['', true]]) {
+    process.env.ALLOW_SIGNUP = value; const s = createApp(db); await new Promise(r => s.listen(0, '127.0.0.1', r));
+    assert.equal((await (await fetch(`http://127.0.0.1:${s.address().port}/api/signup`)).json()).open, want, `ALLOW_SIGNUP="${value}"`); s.close(); s.closeAllConnections();
+  }
+  delete process.env.ALLOW_SIGNUP;
+});
+
 test('accounts: customers and roles are kept apart', async () => {
   const db = openDb(':memory:'), srv = createApp(db, { joinMax: 50, loginMax: 4 });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;

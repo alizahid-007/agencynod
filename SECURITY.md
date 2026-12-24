@@ -33,7 +33,7 @@ This is a small project without a paid security team or a bug bounty. The mainta
 
 These are already known, so they do not need a private report:
 
-- Anyone who can reach the server can create a workspace. If Claude is set up, each workspace can spend up to `AI_MONTHLY_LIMIT_USD` a month on the server's key. Do not put a server with a Claude key on the open internet without limiting who can reach it.
+- Sign-up is open by default, so anyone who can reach the server can create a workspace. If Claude is set up, each workspace can spend up to `AI_MONTHLY_LIMIT_USD` a month on the server's key. Create your own workspace, then set `ALLOW_SIGNUP=0`, before you put the server on the internet.
 - There is no password reset, email verification or two-step sign-in.
 - Sign-up reveals whether an email address already has an account. Attempts are limited.
 - Google tokens are encrypted in the database. Client emails, meeting notes and tasks are not, so protect the database file and its backups.

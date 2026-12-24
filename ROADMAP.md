@@ -17,6 +17,7 @@ Features and timelines are subject to change based on development progress and c
 - [x] Owner and assistant roles, with invitations
 - [x] Automated morning scheduling
 - [x] Keyboard shortcuts
+- [x] Setting to turn off open sign-up
 - [x] SQLite database
 - [x] Open-source MIT license
 
@@ -24,7 +25,6 @@ Features and timelines are subject to change based on development progress and c
 
 - [ ] Test Gmail integration against real Google accounts
 - [ ] Measure Claude's answers on real work, then improve them
-- [ ] Let server owners turn off open sign-up
 - [ ] Password reset
 - [ ] Add Google Drive integration for meeting notes
 - [ ] Improve task assignment workflows
