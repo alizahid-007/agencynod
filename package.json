@@ -1,6 +1,9 @@
 {
   "name": "morningdesk",
   "version": "0.1.0",
+  "description": "Morning task lists for agencies, from client trackers, emails and meeting notes, with owner approval",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/alizahid-007/morningdesk.git" },
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },

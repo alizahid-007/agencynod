@@ -10,6 +10,8 @@ It brings together client task trackers, emails, and meeting notes to identify w
 
 > MorningDesk is an early-stage project. The name is currently a working name, and the application is under active development.
 
+![The Today page: tasks waiting for approval on the left, the chosen task with its steps and source on the right](docs/today.png)
+
 ---
 
 ## ✨ What is MorningDesk?
@@ -71,7 +73,9 @@ Open your browser:
 
 http://localhost:4880
 
-Create a workspace and select **Use sample clients** to explore the application.
+Create a workspace and select **Use sample clients** to explore the application. No API key, Google account or `.env` file is needed.
+
+Your data is kept in the `data` folder. Stop the server with `Ctrl + C`.
 
 **Windows users:** You can also double-click `start.cmd`.
 
@@ -202,6 +206,26 @@ Run the test suite:
 npm test
 ```
 
+The tests run offline, with stand-ins for Google and Claude, and do not touch your data. GitHub also runs them on Linux and Windows for every pull request.
+
+---
+
+## 📁 Project Structure
+
+| Path | What it does |
+|---|---|
+| `server.js` | Web server, all API routes and permissions |
+| `engine.js` | Fixed rules, morning runs and the schedule |
+| `ai.js` | The request to Claude |
+| `gmail.js` | Google sign-in and email import |
+| `importers.js` | Tracker import from CSV and Google Sheets |
+| `db.js` | SQLite tables and upgrades |
+| `auth.js` | Passwords, tokens and attempt limits |
+| `dates.js` | Dates and time zones |
+| `sample.js` | The made-up sample clients |
+| `public/` | The page: plain HTML, CSS and JavaScript, with no build step |
+| `test/` | Tests and the stand-in for Google |
+
 ---
 
 ## ⚠️ Current Limitations
@@ -214,6 +238,7 @@ The following limitations are known:
 - Gmail has only been tested against a stand-in Google service, not a real mailbox.
 - One Gmail account is supported per agency.
 - Google Sheets must be accessible to anyone with the link.
+- Anyone who can reach the server can create a workspace. Sign-up cannot be turned off yet.
 - Payments are not implemented.
 - Password reset is not implemented.
 - Email verification is not implemented.
@@ -228,6 +253,7 @@ The following limitations are known:
 
 Before deploying MorningDesk:
 
+- Limit who can reach the server. Anyone who can open it can create a workspace, and each workspace can use your Claude key up to its monthly limit.
 - Serve the application over HTTPS.
 - Set `SECURE_COOKIES=1`.
 - Configure `APP_URL`.
@@ -243,6 +269,10 @@ Before deploying MorningDesk:
 | `HOST` | `127.0.0.1` |
 | `DATABASE` | `data/morningdesk.db` |
 | `APP_URL` | `http://localhost:4880` |
+| `ANTHROPIC_API_KEY` | Empty. Claude stays off without it. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Empty. Gmail stays off without them. |
+| `SECURE_COOKIES` | Off. Set to `1` when serving over HTTPS. |
+| `TRUST_PROXY` | Off. Set to `1` only behind your own proxy. |
 | `TOKEN_KEY` | 32 random bytes in base64, or generated in `data/token.key` |
 | `AI_MONTHLY_LIMIT_USD` | `10` per customer. A run in progress can go slightly over. |
 
@@ -266,7 +296,10 @@ You can contribute by:
 
 Please read our [Contributing Guidelines](CONTRIBUTING.md) before submitting changes.
 
-- [Report a Bug](https://github.com/alizahid-007/morningdesk/issues/new)
+- [Report a Bug](https://github.com/alizahid-007/morningdesk/issues/new?template=bug_report.md)
+- [Suggest a Feature](https://github.com/alizahid-007/morningdesk/issues/new?template=feature_request.md)
+- [Ask a Question or Share an Idea](https://github.com/alizahid-007/morningdesk/discussions)
+- [Report a Security Problem Privately](SECURITY.md)
 - [Explore Existing Issues](https://github.com/alizahid-007/morningdesk/issues)
 
 ---
@@ -277,7 +310,7 @@ MorningDesk is an early-stage open-source project.
 
 The current focus is improving reliability, expanding integrations, refining AI-generated task suggestions, and making the application more useful for agencies.
 
-Community feedback and contributions are welcome.
+See the [roadmap](ROADMAP.md) for what comes next, and [releases](https://github.com/alizahid-007/morningdesk/releases) for what has changed. Community feedback and contributions are welcome.
 
 ---
 

@@ -10,10 +10,11 @@ Features and timelines are subject to change based on development progress and c
 
 - [x] Client task tracker import
 - [x] CSV support
-- [x] Gmail integration foundation
-- [x] Claude AI integration
+- [x] Gmail integration foundation (not yet tested with a real mailbox)
+- [x] Claude AI integration (answer quality not yet measured)
 - [x] Rule-based task identification
 - [x] Human approval workflow
+- [x] Owner and assistant roles, with invitations
 - [x] Automated morning scheduling
 - [x] Keyboard shortcuts
 - [x] SQLite database
@@ -22,7 +23,9 @@ Features and timelines are subject to change based on development progress and c
 ## 🚧 Next Priorities
 
 - [ ] Test Gmail integration against real Google accounts
-- [ ] Improve AI task suggestion accuracy
+- [ ] Measure Claude's answers on real work, then improve them
+- [ ] Let server owners turn off open sign-up
+- [ ] Password reset
 - [ ] Add Google Drive integration for meeting notes
 - [ ] Improve task assignment workflows
 - [ ] Expand automated testing
@@ -33,8 +36,7 @@ Features and timelines are subject to change based on development progress and c
 
 - [ ] Multiple Gmail accounts per agency
 - [ ] Advanced client management
-- [ ] Team and virtual assistant management
-- [ ] Role-based access control
+- [ ] More roles than owner and assistant
 - [ ] Advanced reporting and analytics
 - [ ] Additional communication integrations
 - [ ] Payment and subscription management
@@ -59,7 +61,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 Have an idea that could make MorningDesk better?
 
-[Open a Feature Request](https://github.com/alizahid-007/morningdesk/issues/new)
+[Open a Feature Request](https://github.com/alizahid-007/morningdesk/issues/new?template=feature_request.md)
 
 ---
 
