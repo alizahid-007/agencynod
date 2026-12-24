@@ -148,7 +148,7 @@ test('accounts: customers and roles are kept apart', async () => {
 
   // Bob is another customer and must not read or change anything of Ann's.
   assert.deepEqual((await b('tasks')).b, []); assert.deepEqual((await b('clients')).b, []); assert.deepEqual((await b('runs')).b, []);
-  for (const [p, body] of [[`clients/${cl[0].id}`], [`clients/${cl[0].id}/notes`, { notes: 'x' }], [`clients/${cl[0].id}/messages`, { title: 'x' }], [`messages/${msg}/delete`, {}], [`tasks/${list[0].id}/move`, { move: 'approve' }], [`tasks/${list[0].id}/edit`, {}], ['team/1/remove', {}]]) assert.equal((await b(p, body)).s, 404, p);
+  for (const [p, body] of [[`clients/${cl[0].id}`], [`clients/${cl[0].id}/notes`, { notes: 'x' }], [`clients/${cl[0].id}/messages`, { title: 'x' }], [`messages/${msg}/delete`, {}], [`tasks/${list[0].id}/move`, { move: 'approve' }], [`tasks/${list[0].id}/edit`, {}], ['team/1/remove', {}], [`tasks/${list[0].id}/tick`, { step: 0, on: true }], [`tasks/${list[0].id}/assign`, { assignee: '' }], [`clients/${cl[0].id}/delete`, {}]]) assert.equal((await b(p, body)).s, 404, p);
   for (const p of ['me', 'tasks', 'clients', 'runs']) assert.equal((await out(p)).s, 401, p);
 
   // Mia is Ann's assistant.
@@ -162,10 +162,19 @@ test('accounts: customers and roles are kept apart', async () => {
   for (const t of [hers, sams]) assert.equal((await a(`tasks/${t.id}/move`, { move: 'approve' })).s, 200);
   const seen = (await va('tasks')).b; assert.deepEqual(seen.map(t => t.id), [hers.id]); assert.deepEqual(seen[0].sources, []);
   assert.equal((await va(`tasks/${sams.id}/move`, { move: 'start' })).s, 404);
+  assert.deepEqual(list.map(t => t.signal).sort(), ['check', 'late', 'reply', 'reply', 'stuck', 'today']);
+  assert.deepEqual(cl.find(c => c.name.startsWith('Cedar')).facts.map(f => f.type).sort(), ['overdue', 'unanswered']);
+  assert.equal((await va(`tasks/${sams.id}/tick`, { step: 0, on: true })).s, 404); assert.equal((await va(`tasks/${hers.id}/tick`, { step: 9, on: true })).s, 400);
+  assert.equal((await va(`tasks/${hers.id}/tick`, { step: 0, on: true })).s, 200); assert.deepEqual((await va('tasks')).b[0].ticks, [0]);
+  for (const p of ['assign', 'edit']) assert.equal((await va(`tasks/${hers.id}/${p}`, {})).s, 403, p);
+  assert.equal((await a(`tasks/${sams.id}/assign`, { assignee: 'Stranger' })).s, 400); assert.equal((await a(`tasks/${sams.id}/assign`, { assignee: 'Ann' })).s, 200);
+  assert.equal((await va(`tasks/${hers.id}/move`, { move: 'unapprove' })).s, 403);
+  for (const [move, note, want] of [['unapprove', '', 'suggested'], ['reject', 'no', 'rejected'], ['restore', '', 'suggested'], ['approve', '', 'approved']]) { assert.equal((await a(`tasks/${sams.id}/move`, { move, note })).s, 200, move); assert.equal((await a('tasks')).b.find(t => t.id === sams.id).state, want); }
   assert.equal((await va(`tasks/${hers.id}/move`, { move: 'submit' })).s, 400, 'finishing needs a delivery note');
   assert.equal((await va(`tasks/${hers.id}/move`, { move: 'submit', note: 'Done, see file' })).s, 200);
   assert.equal((await va(`tasks/${hers.id}/move`, { move: 'accept' })).s, 403); assert.equal((await a(`tasks/${hers.id}/move`, { move: 'accept' })).s, 200);
   assert.equal((await a(`tasks/${hers.id}/move`, { move: 'constructor' })).s, 400);
+  assert.equal((await a(`clients/${cl[0].id}/delete`, {})).s, 200); assert.equal((await a('clients')).b.length, 2); assert.ok(!(await a('tasks')).b.some(t => t.client_id === cl[0].id));
   const mia = (await a('me')).b.team.find(t => t.name === 'mia'); await a(`team/${mia.id}/remove`, {}); assert.equal((await va('tasks')).s, 401);
 
   assert.equal((await fetch(base + '/api/logout', { method: 'POST', body: '{}' })).status, 415);

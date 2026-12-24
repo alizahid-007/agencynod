@@ -32,7 +32,7 @@ create table if not exists tasks(
   key text not null, title text not null, why text not null, steps text not null, done_when text not null,
   priority text not null, assignee text not null default '', state text not null default 'suggested',
   sources text not null, origin text not null, kind text not null default 'task',
-  submission text not null default '', reason text not null default '', check_note text,
+  submission text not null default '', ticks text not null default '[]', reason text not null default '', check_note text,
   created_on text not null, changed_on text not null);
 create table if not exists runs(
   id integer primary key, ws integer not null, local_date text not null, trigger text not null, state text not null,
@@ -49,6 +49,7 @@ export function openDb(file) {
   // Databases made by the first version lack these columns.
   const add = (table, column, type) => { if (!raw.prepare(`pragma table_info(${table})`).all().some(c => c.name === column)) raw.exec(`alter table ${table} add column ${column} ${type}`); };
   add('clients', 'contacts', "text not null default ''"); add('messages', 'other', 'integer not null default 0');
+  add('tasks', 'ticks', "text not null default '[]'");
   add('messages', 'at', 'integer'); add('messages', 'thread', 'text'); add('messages', 'ext_id', 'text');
   raw.exec('create unique index if not exists messages_ext on messages(ws,client_id,ext_id) where ext_id is not null');
   // A run that was going when the app stopped can never finish.

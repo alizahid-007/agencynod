@@ -15,6 +15,10 @@ npm start
 
 Open http://localhost:4880, create a workspace and choose "Use sample clients". On Windows you can double-click `start.cmd`.
 
+## Shortcuts
+
+On the Today page: `J` and `K` move through the list, `A` approves or accepts, `E` edits, `R` rejects or sends back, `S` starts and `F` finishes. `Ctrl K` searches tasks, clients and actions. Approving, rejecting and accepting can be undone.
+
 ## Turn on Claude (optional)
 
 Without a key, fixed rules find late, stuck, unanswered and unproven work. With one, Claude also reads emails and meetings and compares finished work with the request.
@@ -79,3 +83,7 @@ Serve it over https and set `SECURE_COOKIES=1` and `APP_URL`. Behind a proxy tha
 | `APP_URL` | `http://localhost:4880` |
 | `TOKEN_KEY` | 32 random bytes in base64, or made for you in `data/token.key` |
 | `AI_MONTHLY_LIMIT_USD` | 10 for each customer. A run in progress can go slightly over |
+
+## Typeface
+
+Hanken Grotesk, under the SIL Open Font License (`public/FONT-LICENSE.txt`).
