@@ -291,7 +291,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const file = process.env.DATABASE ?? join(HERE, 'data', 'morningdesk.db');
   mkdirSync(dirname(file), { recursive: true });
   const db = openDb(file), port = Number(process.env.PORT ?? 4880), google = googleFromEnv(dirname(file), port), host = process.env.HOST ?? '127.0.0.1';
-  createApp(db, { google }).listen(port, host, () => console.log(`MorningDesk: http://localhost:${port}  (Claude ${aiReady() ? 'ready' : 'not set up, fixed rules only'}, Gmail ${google ? 'ready' : 'not set up'})`));
+  const server = createApp(db, { google });
+  server.on('error', e => {
+    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. MorningDesk may already be running: http://localhost:${port}. To use another port, set PORT.` : e);
+    process.exit(1);
+  });
+  server.listen(port, host, () => console.log(`MorningDesk: http://localhost:${port}  (Claude ${aiReady() ? 'ready' : 'not set up, fixed rules only'}, Gmail ${google ? 'ready' : 'not set up'})`));
   let busy = false;
   const beat = async () => { if (busy) return; busy = true; try { await tick(db, new Date(), { google }); } catch (e) { console.error(e); } finally { busy = false; } };
   beat(); setInterval(beat, 60e3);
