@@ -12,7 +12,7 @@ button{font:inherit;font-weight:600;padding:.45rem .9rem;border-radius:7px;borde
 button:hover{border-color:var(--brand)}button.main{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}button:disabled{opacity:.55;cursor:default}button.plain{border:0;background:none;color:var(--brand);padding:.3rem .4rem}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 input,textarea,select{font:inherit;width:100%;padding:.5rem .65rem;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
-textarea{min-height:7rem;resize:vertical}label{display:block;margin:.8rem 0;font-weight:600}label>:is(input,textarea,select){margin-top:.25rem;font-weight:400}
+textarea{min-height:7rem;resize:vertical}textarea.short{min-height:4rem}label{display:block;margin:.8rem 0;font-weight:600}label>:is(input,textarea,select){margin-top:.25rem;font-weight:400}
 label.tick{display:flex;gap:.6rem;align-items:flex-start;font-weight:400}label.tick input{width:auto;margin:.35rem 0 0}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem}.soft{color:var(--soft)}.small{font-size:.875rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:.7rem 0}

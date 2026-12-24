@@ -9,9 +9,10 @@ import { fetchSheet, parseSheetLink, parseTracker, saveTracker } from './importe
 import { AI_MONTHLY_LIMIT, healthy, isRunning, monthSpend, runWorkspace, schedule, tick } from './engine.js';
 import { aiReady } from './ai.js';
 import { loadSample } from './sample.js';
+import { connect, consentUrl, disconnect, googleFromEnv, parseContacts, syncGmail } from './gmail.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PAGES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
+const PAGES = { '/': ['index.html', 'text/html'], '/google/callback': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
 const WEEK = 7 * 864e5;
 const bad = (message, status = 400) => Object.assign(new Error(message), { status, safe: true });
 const text = (v, name, max, min = 1) => {
@@ -25,6 +26,7 @@ export function createApp(db, opts = {}) {
   const secure = opts.secure ?? process.env.SECURE_COOKIES === '1';
   const proxy = process.env.TRUST_PROXY === '1';
   const loginLimit = limiter(opts.loginMax ?? 10, 15 * 60e3), joinLimit = limiter(opts.joinMax ?? 10, 3600e3);
+  const google = opts.google ?? null, syncing = new Set();
   const routes = [];
   const on = (role, method, path, fn) => routes.push({ role, method, re: new RegExp('^' + path.replace(/:id/g, '(\\d+)') + '$'), fn });
   const wsOf = u => db.get('select * from workspaces where id=?', u.ws);
@@ -77,6 +79,7 @@ export function createApp(db, opts = {}) {
     if (u.role !== 'owner') return base;
     return { ...base, running: isRunning(u.ws), last, missed: !!db.get('select 1 from clients where ws=?', u.ws) && schedule(db, w).missed, hasClients: !!db.get('select 1 from clients where ws=?', u.ws),
       settings: { tz: w.tz, run_time: w.run_time, date_order: w.date_order, stuck_days: w.stuck_days, use_ai: !!w.use_ai, sheet: w.sheet_id ? `https://docs.google.com/spreadsheets/d/${w.sheet_id}/edit#gid=${w.sheet_gid}` : '' },
+      google: { ready: !!google, ...db.get('select email,last_sync,error from google where ws=?', u.ws) },
       ai: { ready: aiReady(), spent: monthSpend(db, u.ws, base.today), limit: AI_MONTHLY_LIMIT },
       team: db.all('select id,name,email,role from users where ws=? order by name', u.ws) };
   });
@@ -118,12 +121,12 @@ export function createApp(db, opts = {}) {
   on('owner', 'POST', '/api/run', ({ u }) => {
     if (isRunning(u.ws)) throw bad('A run is already going.', 409);
     if (!db.get('select 1 from clients where ws=?', u.ws)) throw bad('Add a client or a tracker first.');
-    runWorkspace(db, u.ws, 'manual', opts.run).catch(e => console.error(e));
+    runWorkspace(db, u.ws, 'manual', { google, ...opts.run }).catch(e => console.error(e));
     return { ok: true };
   });
   on('owner', 'GET', '/api/runs', ({ u }) => db.all('select id,local_date,trigger,state,started,finished,created,mode,warnings,cost,error from runs where ws=? order by id desc limit 60', u.ws).map(r => ({ ...r, warnings: JSON.parse(r.warnings) })));
 
-  on('owner', 'GET', '/api/clients', ({ u }) => db.all(`select c.id,c.name,c.notes,(select count(*) from rows r where r.client_id=c.id and r.state not in ('done','cancelled')) open_rows,
+  on('owner', 'GET', '/api/clients', ({ u }) => db.all(`select c.id,c.name,c.notes,c.contacts,(select count(*) from rows r where r.client_id=c.id and r.state not in ('done','cancelled')) open_rows,
     (select count(*) from messages m where m.client_id=c.id) messages from clients c where c.ws=? order by c.name`, u.ws));
   on('owner', 'POST', '/api/clients', ({ u, b }) => {
     const name = text(b.name, 'Client name', 120);
@@ -132,7 +135,7 @@ export function createApp(db, opts = {}) {
   });
   on('owner', 'GET', '/api/clients/:id', ({ u, id }) => ({ ...mine('clients', id, u), ws: undefined,
     rows: db.all('select id,title,assignee,status,state,due,updated,requested,delivered from rows where client_id=? and ws=? order by due is null,due', id, u.ws),
-    messages: db.all('select id,kind,title,sender,from_client,date,body,reviewed from messages where client_id=? and ws=? order by date desc,id desc limit 200', id, u.ws) }));
+    messages: db.all('select id,kind,title,sender,from_client,date,body,reviewed,ext_id is not null imported from messages where client_id=? and ws=? order by date desc,at desc,id desc limit 200', id, u.ws) }));
   on('owner', 'POST', '/api/clients/:id/notes', ({ u, b, id }) => { mine('clients', id, u); db.run('update clients set notes=? where id=? and ws=?', String(b.notes ?? '').trim().slice(0, 4000), id, u.ws); return { ok: true }; });
   on('owner', 'POST', '/api/clients/:id/messages', ({ u, b, id }) => {
     mine('clients', id, u);
@@ -142,7 +145,45 @@ export function createApp(db, opts = {}) {
       kind === 'email' ? text(b.sender, 'Sender', 200) : 'Meeting notes', kind === 'email' && b.from_client ? 1 : 0, date, text(b.body, 'Text', 300000));
     return { ok: true };
   });
-  on('owner', 'POST', '/api/messages/:id/delete', ({ u, id }) => { mine('messages', id, u); db.run('delete from messages where id=? and ws=?', id, u.ws); return { ok: true }; });
+  on('owner', 'POST', '/api/messages/:id/delete', ({ u, id }) => {
+    const m = mine('messages', id, u);
+    db.tx(() => { if (m.ext_id) db.run('insert or replace into skipped values(?,?,?,1)', u.ws, m.client_id, m.ext_id); db.run('delete from messages where id=? and ws=?', id, u.ws); });
+    return { ok: true };
+  });
+
+  on('owner', 'POST', '/api/clients/:id/contacts', ({ u, b, id }) => {
+    mine('clients', id, u);
+    const own = [...db.all('select email from users where ws=?', u.ws), ...db.all('select email from google where ws=?', u.ws)].map(x => x.email);
+    const list = parseContacts(b.contacts, own);
+    for (const c of db.all('select name,contacts from clients where ws=? and id<>?', u.ws, id)) {
+      const same = list.find(x => c.contacts.split('\n').includes(x)); if (same) throw bad(`${same} already belongs to ${c.name}.`);
+    }
+    db.run('update clients set contacts=? where id=? and ws=?', list.join('\n'), id, u.ws);
+    db.run('delete from skipped where ws=? and client_id=? and deleted=0', u.ws, id); // these may belong now; emails the owner deleted stay out
+    return { ok: true };
+  });
+
+  // Google sends people back from another site, so the Strict sign-in cookie is missing on that first request.
+  // The page therefore posts the code itself, and it only counts for the person who started.
+  const needGoogle = () => google ?? (() => { throw bad('Gmail is not set up on this server yet.'); })();
+  on('owner', 'POST', '/api/google/start', ({ u }) => {
+    const g = needGoogle(), state = newToken();
+    db.run('delete from google_states where expires<? or user_id=?', Date.now(), u.id);
+    db.run('insert into google_states values(?,?,?)', hashToken(state), u.id, Date.now() + 10 * 60e3);
+    return { url: consentUrl(g, state) };
+  });
+  on('owner', 'POST', '/api/google/finish', async ({ u, b }) => {
+    const g = needGoogle();
+    const ok = db.run('delete from google_states where state=? and user_id=? and expires>?', hashToken(String(b.state ?? '')), u.id, Date.now()).changes;
+    if (!ok) throw bad('This Google sign-in has expired. Start again from Settings.');
+    return { email: await connect(db, g, u.ws, text(b.code, 'The Google code', 2000)) };
+  });
+  on('owner', 'POST', '/api/google/sync', async ({ u }) => {
+    needGoogle(); if (!db.get('select 1 from google where ws=?', u.ws)) throw bad('Connect Gmail first.');
+    if (syncing.has(u.ws) || isRunning(u.ws)) throw bad('Email is already being read.', 409);
+    syncing.add(u.ws); try { return await syncGmail(db, google, u.ws); } finally { syncing.delete(u.ws); }
+  });
+  on('owner', 'POST', '/api/google/disconnect', async ({ u }) => ({ revoked: await disconnect(db, google, u.ws) }));
 
   const checked = fn => { try { return fn(); } catch (e) { throw bad(e.message); } };
   on('owner', 'POST', '/api/tracker', ({ u, b }) => {
@@ -215,9 +256,9 @@ export function createApp(db, opts = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const file = process.env.DATABASE ?? join(HERE, 'data', 'morningdesk.db');
   mkdirSync(dirname(file), { recursive: true });
-  const db = openDb(file), port = Number(process.env.PORT ?? 4880), host = process.env.HOST ?? '127.0.0.1';
-  createApp(db).listen(port, host, () => console.log(`MorningDesk: http://localhost:${port}  (Claude ${aiReady() ? 'ready' : 'not set up, fixed rules only'})`));
+  const db = openDb(file), port = Number(process.env.PORT ?? 4880), google = googleFromEnv(dirname(file), port), host = process.env.HOST ?? '127.0.0.1';
+  createApp(db, { google }).listen(port, host, () => console.log(`MorningDesk: http://localhost:${port}  (Claude ${aiReady() ? 'ready' : 'not set up, fixed rules only'}, Gmail ${google ? 'ready' : 'not set up'})`));
   let busy = false;
-  const beat = async () => { if (busy) return; busy = true; try { await tick(db); } catch (e) { console.error(e); } finally { busy = false; } };
+  const beat = async () => { if (busy) return; busy = true; try { await tick(db, new Date(), { google }); } catch (e) { console.error(e); } finally { busy = false; } };
   beat(); setInterval(beat, 60e3);
 }

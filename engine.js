@@ -1,5 +1,6 @@
 import { addDays, daysBetween, localNow } from './dates.js';
 import { fetchSheet, parseTracker, saveTracker } from './importers.js';
+import { syncGmail } from './gmail.js';
 import { aiProblem, aiReady, askClaude } from './ai.js';
 
 const OPEN = "('suggested','approved','in_progress','submitted')";
@@ -7,7 +8,7 @@ const MAX_CHARS = 1_000_000;            // per client and run; anything left out
 export const AI_MONTHLY_LIMIT = Number(process.env.AI_MONTHLY_LIMIT_USD ?? 10);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const norm = s => String(s).normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
-const threadOf = title => norm(title).replace(/^((re|fw|fwd)\s*:\s*)+/, '');
+const threadOf = m => (m.thread ? 'g:' + m.thread : norm(m.title).replace(/^((re|fw|fwd)\s*:\s*)+/, ''));
 
 /** Fixed rules: what is late, stuck, unanswered or finished without proof. No AI. */
 export function findFacts(rows, messages, today, stuckDays) {
@@ -27,9 +28,9 @@ export function findFacts(rows, messages, today, stuckDays) {
     else if (idle >= stuckDays) add('stuck', `No change for ${plural(idle, 'day')}`, 'normal');
   }
   const threads = new Map();
-  for (const m of messages) if (m.kind === 'email') {
-    const t = threadOf(m.title), last = threads.get(t);
-    if (!last || m.date > last.date || (m.date === last.date && m.id > last.id)) threads.set(t, m);
+  for (const m of messages) if (m.kind === 'email' && !m.other) { // mail from third parties is not an answer
+    const t = threadOf(m), last = threads.get(t);
+    if (!last || m.date > last.date || (m.date === last.date && ((m.at ?? 0) - (last.at ?? 0) || m.id - last.id) > 0)) threads.set(t, m);
   }
   for (const [t, m] of threads) {
     const age = daysBetween(m.date, today);
@@ -70,7 +71,7 @@ async function planClient(db, ws, client, ctx) {
   // Skip what is already on the list, and what was finished or rejected in the last week unless something changed since.
   const blocked = new Set(past.filter(t => {
     if (['suggested', 'approved', 'in_progress', 'submitted'].includes(t.state)) return true;
-    if (t.key.startsWith('thread:') && messages.some(m => m.kind === 'email' && m.from_client && 'thread:' + threadOf(m.title) === t.key && m.date >= t.changed_on)) return false;
+    if (t.key.startsWith('thread:') && messages.some(m => m.kind === 'email' && m.from_client && 'thread:' + threadOf(m) === t.key && m.date >= t.changed_on)) return false;
     const changed = rowByKey.get(t.key.replace(/^check:/, 'row:'))?.changed_at;
     return daysBetween(t.changed_on, today) < 7 && !(changed && changed > t.changed_on);
   }).map(t => t.key));
@@ -167,6 +168,7 @@ export async function runWorkspace(db, wsId, trigger, opts = {}) {
         saveTracker(db, wsId, parsed, today); warnings.push(...parsed.warnings.slice(0, 20));
       } catch (e) { warnings.push(`The Google Sheet could not be read, so the last copy was used. ${e.name === 'TimeoutError' || e instanceof TypeError ? 'Google did not answer.' : e.message}`); }
     }
+    warnings.push(...(await syncGmail(db, opts.google, wsId, opts.now)).warnings);
     const ctx = { today, warnings, cost: 0, aiFailed: false, ask: opts.ask ?? askClaude, team: db.all('select name from users where ws=? order by name', wsId).map(u => u.name) };
     const wantAi = !!ws.use_ai && (opts.ask || aiReady());
     let created = 0, usedAi = false;
