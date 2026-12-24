@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-MorningDesk is at an early stage. Only the latest version on the `main` branch gets security fixes.
+AgencyNod is at an early stage. Only the latest version on the `main` branch gets security fixes.
 
 ## Report a vulnerability
 
 **Please do not open a public issue, discussion or pull request for a security problem.**
 
-Report it privately on GitHub: open the [Security tab](https://github.com/alizahid-007/morningdesk/security) and choose **Report a vulnerability**. Only you and the maintainer can see the report.
+Report it privately on GitHub: open the [Security tab](https://github.com/alizahid-007/agencynod/security) and choose **Report a vulnerability**. Only you and the maintainer can see the report.
 
 If that button is missing, open an issue that says only that you have a security report and need a private contact. Leave out every detail.
 

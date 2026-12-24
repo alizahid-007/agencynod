@@ -29,7 +29,7 @@ What happened instead?
 - Operating System:
 - Node.js Version:
 - Browser:
-- MorningDesk Version:
+- AgencyNod Version:
 
 ## Screenshots or Error Logs
 

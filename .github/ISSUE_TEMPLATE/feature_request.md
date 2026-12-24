@@ -16,7 +16,7 @@ Explain the feature you'd like to see.
 
 ## Why Is This Feature Useful?
 
-Explain how this would benefit MorningDesk users.
+Explain how this would benefit AgencyNod users.
 
 ## Alternatives Considered
 

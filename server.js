@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openDb } from './db.js';
@@ -294,15 +294,17 @@ export function createApp(db, opts = {}) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const file = process.env.DATABASE ?? join(HERE, 'data', 'morningdesk.db');
+  // The app was called MorningDesk before v0.2.0. A database from then keeps its name, so nobody's data seems to vanish.
+  const old = join(HERE, 'data', 'morningdesk.db');
+  const file = process.env.DATABASE ?? (existsSync(old) ? old : join(HERE, 'data', 'agencynod.db'));
   mkdirSync(dirname(file), { recursive: true });
   const db = openDb(file), port = Number(process.env.PORT ?? 4880), google = googleFromEnv(dirname(file), port), host = process.env.HOST ?? '127.0.0.1';
   const server = createApp(db, { google });
   server.on('error', e => {
-    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. MorningDesk may already be running: http://localhost:${port}. To use another port, set PORT.` : e);
+    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. AgencyNod may already be running: http://localhost:${port}. To use another port, set PORT.` : e);
     process.exit(1);
   });
-  server.listen(port, host, () => console.log(`MorningDesk: http://localhost:${port}  (Claude ${aiReady() ? 'ready' : 'not set up, fixed rules only'}, Gmail ${google ? 'ready' : 'not set up'})`));
+  server.listen(port, host, () => console.log(`AgencyNod: http://localhost:${port}  (Claude ${aiReady() ? 'ready' : 'not set up, fixed rules only'}, Gmail ${google ? 'ready' : 'not set up'})`));
   let busy = false;
   const beat = async () => { if (busy) return; busy = true; try { await tick(db, new Date(), { google }); } catch (e) { console.error(e); } finally { busy = false; } };
   beat(); setInterval(beat, 60e3);

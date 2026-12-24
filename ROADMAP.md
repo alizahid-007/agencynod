@@ -1,4 +1,4 @@
-# ☀️ MorningDesk – Product Roadmap
+# ☀️ AgencyNod – Product Roadmap
 
 Our goal is to build an open-source AI-powered operations assistant that helps agencies manage client work, communication, and virtual assistant workflows.
 
@@ -59,9 +59,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 ## 💬 Share Your Ideas
 
-Have an idea that could make MorningDesk better?
+Have an idea that could make AgencyNod better?
 
-[Open a Feature Request](https://github.com/alizahid-007/morningdesk/issues/new?template=feature_request.md)
+[Open a Feature Request](https://github.com/alizahid-007/agencynod/issues/new?template=feature_request.md)
 
 ---
 

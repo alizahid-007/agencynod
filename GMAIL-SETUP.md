@@ -2,7 +2,7 @@
 
 Do this once for the server. Your customers then only press "Connect Gmail". Google changes its screens now and then, so names may differ slightly.
 
-1. Open https://console.cloud.google.com and create a project, for example "MorningDesk".
+1. Open https://console.cloud.google.com and create a project, for example "AgencyNod".
 2. In **APIs & Services > Library**, find **Gmail API** and enable it.
 3. Open **Google Auth Platform** (it may be called **OAuth consent screen**) and fill in the app name and your contact email. For the audience, choose:
    - **Internal** if you have Google Workspace and only your own company will use it.
@@ -15,12 +15,12 @@ Do this once for the server. Your customers then only press "Connect Gmail". Goo
 
 7. Copy `.env.example` to `.env` and paste in the client ID and client secret. Do not share them, and do not commit `.env`.
 8. Restart with `start.cmd` or `npm start`. The first line should say "Gmail ready".
-9. In MorningDesk, open **Settings > Connect Gmail** and allow access. If Google warns that the app is not verified, that is expected while testing your own app.
+9. In AgencyNod, open **Settings > Connect Gmail** and allow access. If Google warns that the app is not verified, that is expected while testing your own app.
 10. On each client's page, enter their email addresses. Then choose **Settings > Read new email**.
 
 ## Limits while testing
 
-- With an External app in "Testing", Google ends each connection after 7 days. MorningDesk then shows a warning, and you connect again.
+- With an External app in "Testing", Google ends each connection after 7 days. AgencyNod then shows a warning, and you connect again.
 - At most 100 people can connect before Google verifies the app.
 
 ## Before selling it

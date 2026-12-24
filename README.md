@@ -1,26 +1,26 @@
-# ☀️ MorningDesk
+# ☀️ AgencyNod
 
 ### Your agency's morning operations, organized.
 
-MorningDesk is an open-source AI-powered task management assistant built for agencies.
+AgencyNod is an open-source AI-powered task management assistant built for agencies.
 
 It brings together client task trackers, emails, and meeting notes to identify what needs attention and turn that information into clear, actionable tasks for virtual assistants.
 
 **The owner stays in control. Every suggested task must be reviewed and approved before an assistant sees it.**
 
-> MorningDesk is an early-stage project. The name is currently a working name, and the application is under active development.
+> AgencyNod is an early-stage project under active development. It was called MorningDesk until v0.1.0.
 
 ![The Today page: tasks waiting for approval on the left, the chosen task with its steps and source on the right](docs/today.png)
 
 ---
 
-## ✨ What is MorningDesk?
+## ✨ What is AgencyNod?
 
 Agency owners often manage multiple clients, projects, conversations, deadlines, and virtual assistants.
 
 Important updates get buried in emails, tasks become overdue, and following up on every client can consume valuable time.
 
-MorningDesk aims to simplify this process by preparing a daily overview of what needs attention.
+AgencyNod aims to simplify this process by preparing a daily overview of what needs attention.
 
 ### Key Features
 
@@ -48,13 +48,13 @@ MorningDesk aims to simplify this process by preparing a daily overview of what 
 Clone the repository:
 
 ```bash
-git clone https://github.com/alizahid-007/morningdesk.git
+git clone https://github.com/alizahid-007/agencynod.git
 ```
 
 Navigate to the project:
 
 ```bash
-cd morningdesk
+cd agencynod
 ```
 
 Install dependencies:
@@ -63,7 +63,7 @@ Install dependencies:
 npm install
 ```
 
-Start MorningDesk:
+Start AgencyNod:
 
 ```bash
 npm start
@@ -83,9 +83,9 @@ Your data is kept in the `data` folder. Stop the server with `Ctrl + C`.
 
 ## 🤖 AI Integration – Claude
 
-MorningDesk supports optional Claude integration.
+AgencyNod supports optional Claude integration.
 
-Without an API key, MorningDesk uses fixed rules to identify late, stuck, unanswered, and unproven work.
+Without an API key, AgencyNod uses fixed rules to identify late, stuck, unanswered, and unproven work.
 
 With Claude enabled, it can additionally analyze emails and meetings and compare completed work against the original request.
 
@@ -101,7 +101,7 @@ Claude is disabled for each customer by default. Each customer must enable it th
 
 ### Model and Privacy
 
-MorningDesk currently uses `claude-opus-5-6`.
+AgencyNod currently uses `claude-opus-5-6`.
 
 This model requires Anthropic to retain requests for 30 days.
 
@@ -113,7 +113,7 @@ AI costs displayed inside the application are estimates.
 
 ## 📧 Gmail Integration
 
-MorningDesk supports optional Gmail integration.
+AgencyNod supports optional Gmail integration.
 
 The server owner configures the integration once using:
 
@@ -124,13 +124,13 @@ Each customer can then connect their own Gmail account through Settings.
 ### Gmail Permissions and Data Handling
 
 - Read-only Gmail access.
-- MorningDesk cannot send, modify, or delete emails.
+- AgencyNod cannot send, modify, or delete emails.
 - Only emails involving addresses configured for each client are imported.
 - Initial import covers the last 30 days.
 - New emails are imported before each run.
 - Attachments are not read; only their names are recorded.
 - Automatic replies, drafts, spam, and trash are excluded.
-- Emails deleted in MorningDesk are not imported again.
+- Emails deleted in AgencyNod are not imported again.
 - Google access tokens are stored encrypted.
 
 **Important:** Keep a secure backup of your `TOKEN_KEY` separately from your database backup.
@@ -161,7 +161,7 @@ The key is read from `TOKEN_KEY`, or generated and stored in `data/token.key` wh
 
 ## 📋 Client Task Tracker Format
 
-MorningDesk supports Google Sheet links and CSV files.
+AgencyNod supports Google Sheet links and CSV files.
 
 | Column | Requirement |
 |---|---|
@@ -175,7 +175,7 @@ MorningDesk supports Google Sheet links and CSV files.
 | Requested | Optional |
 | Delivered | Optional |
 
-An ID column helps MorningDesk recognize an existing task even when its name changes.
+An ID column helps AgencyNod recognize an existing task even when its name changes.
 
 ---
 
@@ -230,7 +230,7 @@ The tests run offline, with stand-ins for Google and Claude, and do not touch yo
 
 ## ⚠️ Current Limitations
 
-MorningDesk is still under active development.
+AgencyNod is still under active development.
 
 The following limitations are known:
 
@@ -251,7 +251,7 @@ The following limitations are known:
 
 ## 🔐 Production Configuration
 
-Before deploying MorningDesk:
+Before deploying AgencyNod:
 
 - Create your own workspace first, then set `ALLOW_SIGNUP=0` so strangers cannot create one. Otherwise each new workspace can use your Claude key up to its monthly limit. Assistants can still join by invitation.
 - Serve the application over HTTPS.
@@ -267,7 +267,7 @@ Before deploying MorningDesk:
 |---|---|
 | `PORT` | `4880` |
 | `HOST` | `127.0.0.1` |
-| `DATABASE` | `data/morningdesk.db` |
+| `DATABASE` | `data/agencynod.db`, or `data/morningdesk.db` if you have one from before the rename |
 | `APP_URL` | `http://localhost:4880` |
 | `ANTHROPIC_API_KEY` | Empty. Claude stays off without it. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Empty. Gmail stays off without them. |
@@ -283,7 +283,7 @@ Never commit your `.env` file, API keys, encryption keys, or customer data.
 
 ## 🤝 Contributing
 
-MorningDesk is open source, and contributions are welcome!
+AgencyNod is open source, and contributions are welcome!
 
 Whether you're a developer, designer, agency owner, or SaaS enthusiast, your feedback and contributions can help improve the project.
 
@@ -297,27 +297,27 @@ You can contribute by:
 
 Please read our [Contributing Guidelines](CONTRIBUTING.md) before submitting changes.
 
-- [Report a Bug](https://github.com/alizahid-007/morningdesk/issues/new?template=bug_report.md)
-- [Suggest a Feature](https://github.com/alizahid-007/morningdesk/issues/new?template=feature_request.md)
-- [Ask a Question or Share an Idea](https://github.com/alizahid-007/morningdesk/discussions)
+- [Report a Bug](https://github.com/alizahid-007/agencynod/issues/new?template=bug_report.md)
+- [Suggest a Feature](https://github.com/alizahid-007/agencynod/issues/new?template=feature_request.md)
+- [Ask a Question or Share an Idea](https://github.com/alizahid-007/agencynod/discussions)
 - [Report a Security Problem Privately](SECURITY.md)
-- [Explore Existing Issues](https://github.com/alizahid-007/morningdesk/issues)
+- [Explore Existing Issues](https://github.com/alizahid-007/agencynod/issues)
 
 ---
 
 ## 🗺️ Project Status
 
-MorningDesk is an early-stage open-source project.
+AgencyNod is an early-stage open-source project.
 
 The current focus is improving reliability, expanding integrations, refining AI-generated task suggestions, and making the application more useful for agencies.
 
-See the [roadmap](ROADMAP.md) for what comes next, and [releases](https://github.com/alizahid-007/morningdesk/releases) for what has changed. Community feedback and contributions are welcome.
+See the [roadmap](ROADMAP.md) for what comes next, and [releases](https://github.com/alizahid-007/agencynod/releases) for what has changed. Community feedback and contributions are welcome.
 
 ---
 
 ## 📄 License
 
-MorningDesk is licensed under the [MIT License](LICENSE).
+AgencyNod is licensed under the [MIT License](LICENSE).
 
 You are free to use, modify, and distribute the software under the terms of that license.
 
@@ -325,7 +325,7 @@ You are free to use, modify, and distribute the software under the terms of that
 
 ## 🔤 Typeface
 
-MorningDesk uses Hanken Grotesk under the SIL Open Font License.
+AgencyNod uses Hanken Grotesk under the SIL Open Font License.
 
 See [public/FONT-LICENSE.txt](public/FONT-LICENSE.txt) for details.
 
@@ -333,4 +333,4 @@ See [public/FONT-LICENSE.txt](public/FONT-LICENSE.txt) for details.
 
 **Built with the idea that every agency deserves a better start to its morning. ☀️**
 
-If you find MorningDesk interesting, consider giving the repository a ⭐ on GitHub!
+If you find AgencyNod interesting, consider giving the repository a ⭐ on GitHub!

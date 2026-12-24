@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We are committed to making participation in the MorningDesk community a welcoming and respectful experience for everyone.
+We are committed to making participation in the AgencyNod community a welcoming and respectful experience for everyone.
 
 ## Our Standards
 
@@ -33,6 +33,6 @@ If you experience or witness unacceptable behavior, contact the repository owner
 
 ## Scope
 
-This Code of Conduct applies to all MorningDesk community spaces, including GitHub Issues, Discussions, and Pull Requests.
+This Code of Conduct applies to all AgencyNod community spaces, including GitHub Issues, Discussions, and Pull Requests.
 
-Thank you for helping make MorningDesk a respectful and collaborative community.
+Thank you for helping make AgencyNod a respectful and collaborative community.

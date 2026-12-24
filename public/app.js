@@ -18,7 +18,7 @@ let me = null, tasks = [], clients = [], lane = null, sel = null, mode = 'view',
 const owner = () => me.role === 'owner';
 
 async function api(path, body) {
-  let r; try { r = await fetch('/api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('MorningDesk cannot be reached. Check that it is running.'); }
+  let r; try { r = await fetch('/api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('AgencyNod cannot be reached. Check that it is running.'); }
   const out = await r.json();
   if (r.status === 401 && me) { me = null; gate('login'); }
   if (!r.ok) throw new Error(out.error);
@@ -39,7 +39,7 @@ function gate(kind = 'signup') {
   clearTimeout(poll); if (palette.open) palette.close();
   const invite = location.hash.match(/^#join=([\w-]+)/)?.[1]; if (invite && kind === 'signup') kind = 'join';
   const login = kind === 'login', f = (name, label, attrs) => `<label class="field">${label}<input name="${name}" required ${attrs}></label>`;
-  app.innerHTML = `<main class="gate"><section><div class="brand"><img src="/icon.svg" alt=""><span>MorningDesk</span></div>
+  app.innerHTML = `<main class="gate"><section><div class="brand"><img src="/icon.svg" alt=""><span>AgencyNod</span></div>
     <form data-form="gate" data-kind="${kind}"><h1>${{ signup: 'Create your workspace', login: 'Welcome back', join: 'Join your team' }[kind]}</h1>
     ${kind === 'signup' ? f('workspace', 'Agency name', 'maxlength="80" autocomplete="organization"') : ''}${login ? '' : f('name', 'Your name', 'maxlength="80" autocomplete="name"')}
     ${f('email', 'Email', 'type="email" autocomplete="email"')}${f('password', 'Password', `type="password" ${login ? 'autocomplete="current-password"' : 'minlength="10" autocomplete="new-password"'}`)}
@@ -75,8 +75,8 @@ async function draw() {
 }
 function paint(p, html) {
   const nav = owner() ? { today: 'Today', clients: 'Clients', activity: 'Activity', settings: 'Settings' } : { today: 'My tasks' };
-  document.title = `${me.waiting ? `(${me.waiting}) ` : ''}${nav[p]} · MorningDesk`;
-  app.innerHTML = `<div class="shell"><aside class="side"><div class="brand"><img src="/icon.svg" alt=""><span>MorningDesk</span></div>
+  document.title = `${me.waiting ? `(${me.waiting}) ` : ''}${nav[p]} · AgencyNod`;
+  app.innerHTML = `<div class="shell"><aside class="side"><div class="brand"><img src="/icon.svg" alt=""><span>AgencyNod</span></div>
     ${owner() ? `<button class="find" data-do="palette" aria-label="Search">${icon('search')}<span>Search</span><kbd>Ctrl K</kbd></button>` : ''}
     <nav aria-label="Main">${Object.entries(nav).map(([k, v]) => `<a href="#/${k}" title="${v}" ${k === p ? 'aria-current="page"' : ''}>${icon(k)}<span>${v}</span>${k === 'today' && me.waiting ? `<b>${me.waiting}<span class="sr"> waiting</span></b>` : ''}</a>`).join('')}</nav>
     <div class="who"><span class="mono me" aria-hidden="true">${esc([...me.name][0].toUpperCase())}</span><div class="grow"><div class="clip"><b>${esc(me.name)}</b></div><div class="clip soft small">${esc(me.workspace)}</div></div><button class="btn quiet" data-do="logout" aria-label="Sign out" title="Sign out">${icon('out')}</button></div></aside>
@@ -208,7 +208,7 @@ async function activityPage() {
 function gmailPart() {
   const g = me.google;
   if (!g.ready && !g.email) return '<p>Gmail is not set up on this server yet. The steps are in GMAIL-SETUP.md. Until then, add emails by hand on each client\'s page.</p>';
-  if (!g.email) return '<p>MorningDesk can only read. It cannot send, change or delete email. It saves only email to or from the client addresses you enter. If Claude is on, those emails are sent to Anthropic too.</p><div><button class="btn sun" data-do="gconnect">Connect Gmail</button></div>';
+  if (!g.email) return '<p>AgencyNod can only read. It cannot send, change or delete email. It saves only email to or from the client addresses you enter. If Claude is on, those emails are sent to Anthropic too.</p><div><button class="btn sun" data-do="gconnect">Connect Gmail</button></div>';
   return `<p><b>${esc(g.email)}</b><br><span class="soft">${g.last_sync ? `Last read ${esc(when(g.last_sync))}` : 'Not read yet'}</span></p>${g.error ? `<div class="alert bad">${esc(g.error)}</div>` : ''}<div class="row wrap">${g.ready ? '<button class="btn sun" data-do="gsync">Read new email</button><button class="btn" data-do="gconnect">Connect again</button>' : ''}<button class="btn danger" data-do="goff">Disconnect</button></div>`;
 }
 async function settingsPage() {
@@ -254,12 +254,12 @@ const DO = {
     say(`${many(n, 'task')} approved`, async () => { for (const id of ids) await api(`tasks/${id}/move`, { move: 'unapprove' }).catch(() => {}); lane = 'suggested'; sel = null; await draw(); }); },
   run: async () => { await api('run', {}); lane = sel = null; go('#/today'); }, sample: async () => { await api('sample', {}); await api('run', {}); await draw(); },
   addclient: () => popup('Add a client', '<label class="field">Client name<input name="name" required maxlength="120"></label>', 'Add client', async f => { const { id } = await api('clients', f); go(`#/clients/${id}`); }), client: arg => go(`#/clients/${arg}`),
-  delclient: () => { const c = clientPage.c; popup(`Delete ${c.name}?`, '<p>This removes their tasks, emails, meetings and tracker rows from MorningDesk. It cannot be undone. If they are still in your Google Sheet, they come back at the next check.</p>', 'Delete client', async () => { await api(`clients/${c.id}/delete`, {}); only = ''; sel = null; go('#/clients'); say('Client deleted.'); }, true); },
+  delclient: () => { const c = clientPage.c; popup(`Delete ${c.name}?`, '<p>This removes their tasks, emails, meetings and tracker rows from AgencyNod. It cannot be undone. If they are still in your Google Sheet, they come back at the next check.</p>', 'Delete client', async () => { await api(`clients/${c.id}/delete`, {}); only = ''; sel = null; go('#/clients'); say('Client deleted.'); }, true); },
   message: arg => { const email = arg === 'email'; popup(email ? 'Add an email' : 'Add a meeting', `<label class="field">${email ? 'Subject' : 'Title'}<input name="title" required maxlength="300">${email ? '<span class="hint">Use the same subject for replies.</span>' : ''}</label><div class="two">${email ? '<label class="field">From<input name="sender" required maxlength="200"></label>' : ''}<label class="field">Date<input type="date" name="date" required value="${esc(me.today)}"></label></div>
     ${email ? '<label class="switch"><input type="checkbox" role="switch" name="from_client" checked><span><b>The client sent this</b><br><span class="soft small">Turn off for your own replies.</span></span></label>' : ''}<label class="field">${email ? 'Message' : 'Notes or transcript'}<textarea name="body" required></textarea></label>`, email ? 'Add email' : 'Add meeting', async f => { await api(`clients/${clientPage.c.id}/messages`, { ...f, kind: arg }); await draw(); say('Added. It is used at the next check.'); }); },
-  delmsg: arg => popup('Delete this message?', '<p>It is removed from MorningDesk only. This cannot be undone.</p>', 'Delete', async () => { await api(`messages/${arg}/delete`, {}); await draw(); }, true),
+  delmsg: arg => popup('Delete this message?', '<p>It is removed from AgencyNod only. This cannot be undone.</p>', 'Delete', async () => { await api(`messages/${arg}/delete`, {}); await draw(); }, true),
   gconnect: async () => { location.href = (await api('google/start', {})).url; }, gsync: async () => { const r = await api('google/sync', {}); await draw(); say(`${many(r.count, 'new email')} read. ${r.warnings.slice(0, 2).join(' ')}`); },
-  goff: () => popup('Disconnect Gmail?', '<p>No new email will come in. Emails already saved here stay until you delete them.</p>', 'Disconnect', async () => { const { revoked } = await api('google/disconnect', {}); await draw(); say(revoked ? 'Gmail is disconnected.' : 'Disconnected here. Google could not be told, so also remove MorningDesk in your Google Account.'); }, true),
+  goff: () => popup('Disconnect Gmail?', '<p>No new email will come in. Emails already saved here stay until you delete them.</p>', 'Disconnect', async () => { const { revoked } = await api('google/disconnect', {}); await draw(); say(revoked ? 'Gmail is disconnected.' : 'Disconnected here. Google could not be told, so also remove AgencyNod in your Google Account.'); }, true),
   invite: async () => { const { token } = await api('invites', {}), link = `${location.origin}/#join=${token}`; popup('Invite an assistant', `<label class="field">Send this link to one person<input readonly value="${esc(link)}"><span class="hint">It works once and expires in 7 days.</span></label>`, 'Copy link', async () => { await navigator.clipboard.writeText(link); say('Link copied.'); }); },
   removeuser: (arg, el) => popup(`Remove ${el.dataset.name}?`, '<p>They lose access straight away. Their open tasks go back to nobody.</p>', 'Remove', async () => { await api(`team/${arg}/remove`, {}); await draw(); }, true),
 };

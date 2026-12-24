@@ -1,8 +1,8 @@
-# Contributing to MorningDesk
+# Contributing to AgencyNod
 
-Thank you for your interest in contributing to MorningDesk!
+Thank you for your interest in contributing to AgencyNod!
 
-MorningDesk is an open-source project, and contributions from the community are welcome.
+AgencyNod is an open-source project, and contributions from the community are welcome.
 
 ## How to Contribute
 
@@ -32,7 +32,7 @@ Open a feature request describing:
 
 ## Asking Questions
 
-Use [Discussions](https://github.com/alizahid-007/morningdesk/discussions) for questions, early ideas and showing what you made.
+Use [Discussions](https://github.com/alizahid-007/agencynod/discussions) for questions, early ideas and showing what you made.
 
 ## Development
 
@@ -61,4 +61,4 @@ Do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
 Be respectful, constructive, and collaborative. The full text is in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-Thank you for helping improve MorningDesk!
+Thank you for helping improve AgencyNod!
