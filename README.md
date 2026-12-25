@@ -12,7 +12,7 @@ It brings together client task trackers, emails, and meeting notes to identify w
 
 ![The Today page: tasks waiting for approval on the left, the chosen task with its steps and source on the right](docs/today.png)
 
-**See every screen first:** [download the click-through](https://github.com/alizahid-007/agencynod/raw/main/docs/click-through.html) (7 MB) and open it in your browser. It walks through the whole app in 56 steps, with made-up clients.
+**See every screen first:** open the [click-through file](docs/click-through.html), choose **Download raw file** (the arrow at the top right, 7 MB), then open it in your browser. It walks through the whole app in 56 steps, with made-up clients.
 
 ---
 
